@@ -73,9 +73,10 @@ export function CalendarView() {
   const save=useCallback(async(action:Action, native=false)=>{
     setError('')
     try{
-      await mutate(action)
+      const result=await mutate(action)
       if(native)setTimeout(()=>void reload(),200)
       else await reload()
+      if(result.failed)setError(`${result.failed} 个日历读取失败，请点击对应日历的刷新按钮重试。`)
       return true
     }catch(e){setError(explain(e));return false}
   },[reload])
@@ -117,7 +118,7 @@ export function CalendarView() {
       <MiniCalendar date={date} onPick={navigate}/>
       <div className="sidebar-search"><i className="fa-solid fa-magnifying-glass"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜索日程" aria-label="搜索日程"/>{query&&<button className="icon-button" onClick={()=>setQuery('')} aria-label="清除搜索">×</button>}</div>
       <CalendarGroup title="我的日历" records={calendars.filter(c=>c.kind==='local')} onToggle={toggle} onEdit={open} onAdd={()=>setDialog({kind:'local'})}/>
-      <CalendarGroup title="订阅日历" records={calendars.filter(c=>c.kind==='subscription')} onToggle={toggle} onEdit={open} onRefresh={refresh}/>
+      <CalendarGroup title="订阅日历" accounts={data?.caldavAccounts??[]} records={calendars.filter(c=>c.kind==='subscription')} onToggle={toggle} onEdit={open} onRefresh={refresh}/>
       <button className="subscribe" onClick={()=>setDialog({kind:'subscription'})}><i className="fa-solid fa-link"/> 添加订阅</button>
     </aside>
     <section className="content">
@@ -134,8 +135,9 @@ export function CalendarView() {
       {todoOpen&&todoMount&&data&&createPortal(<Todo tasks={data.tasks} save={save}/>,todoMount)}
     </section>
     {error&&<div className="error-banner" role="alert">{error}<button aria-label="关闭提示" onClick={()=>setError('')}>×</button></div>}
-    {dialog&&<CalendarDialog key={dialog.item?.id??dialog.kind} mode={dialog} defaultColor={nextCalendarColor(calendars.map(c=>c.color))} onClose={()=>setDialog(null)}
+    {dialog&&<CalendarDialog key={dialog.item?.id??dialog.kind} mode={dialog} defaultColor={nextCalendarColor(calendars.map(c=>c.color))} usedColors={calendars.map(c=>c.color)} onClose={()=>setDialog(null)}
       onSave={(name,color,url)=>save(dialog.item?{type:'calendarUpdate',id:dialog.item.id,name,color,visible:dialog.item.visible}:dialog.kind==='subscription'?{type:'subscribe',name,color,url}:{type:'calendarCreate',name,color})}
+      onSubscribe={action=>save(action)} onPassword={password=>dialog.item?save({type:'caldavPassword',id:dialog.item.id,password}):Promise.resolve(false)}
       onDelete={()=>dialog.item?save({type:'calendarDelete',id:dialog.item.id}):Promise.resolve(false)}
       onRefresh={()=>dialog.item?save({type:'refresh',id:dialog.item.id}):Promise.resolve(false)}/>}
   </div>
