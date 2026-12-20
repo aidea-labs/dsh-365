@@ -20,8 +20,8 @@ export function MiniCalendar({ date, onPick }: { date: Date; onPick: (d: Date) =
     </div>
   </section>
 }
-type GroupProps = { title: string; records: CalendarRecord[]; accounts?: CalDAVAccountView[]; onToggle: (record: CalendarRecord) => void; onEdit: (record: CalendarRecord) => void; onAdd?: () => void; onRefresh?: (record: CalendarRecord) => void }
-export function CalendarGroup({title, records, accounts=[], onToggle, onEdit, onAdd, onRefresh}: GroupProps) {
+type GroupProps = { title: string; records: CalendarRecord[]; accounts?: CalDAVAccountView[]; onEditAccount?: (account: CalDAVAccountView) => void; onToggle: (record: CalendarRecord) => void; onEdit: (record: CalendarRecord) => void; onAdd?: () => void; onRefresh?: (record: CalendarRecord) => void }
+export function CalendarGroup({title, records, accounts=[], onEditAccount, onToggle, onEdit, onAdd, onRefresh}: GroupProps) {
   const renderRow=(item:CalendarRecord)=><div className="calendar-row" key={item.id}>
     <label><input type="checkbox" checked={item.visible} onChange={()=>onToggle(item)} style={{accentColor:calendarColor(item.color)}}/><span>{item.name}</span></label>
     {item.failed && <button className="icon-button" title="刷新失败，点击重试" aria-label="刷新失败，点击重试" onClick={()=>onRefresh?.(item)}>↻</button>}
@@ -31,7 +31,7 @@ export function CalendarGroup({title, records, accounts=[], onToggle, onEdit, on
   return <section className="calendar-group"><div className="section-heading"><span>{title}</span>{onAdd && <button className="icon-button" title="新建日历" aria-label="新建日历" onClick={onAdd}>＋</button>}</div>
     {records.filter(item=>!grouped.has(item.id)).map(renderRow)}
     {accounts.map(account=><details className="caldav-group" key={account.id} open>
-      <summary title={`${account.name} (${account.server})`}>{account.name}</summary>
+      <summary title={`${account.name} (${account.server})`}><span>{account.name}</span>{onEditAccount&&<button type="button" className="icon-button calendar-edit caldav-account-edit" aria-label={'管理账户 '+account.name} title="管理账户" onClick={e=>{e.preventDefault();e.stopPropagation();onEditAccount(account)}}>···</button>}</summary>
       {records.filter(item=>account.calendarIds.includes(item.id)).map(renderRow)}
     </details>)}
   </section>
@@ -46,7 +46,7 @@ export function CalendarDialog({mode,defaultColor,usedColors,onClose,onSave,onSu
 }) {
   const [name,setName]=useState(mode.item?.name ?? ''), [url,setUrl]=useState(''), [color,setColor]=useState(mode.item ? calendarColor(mode.item.color) : defaultColor), [pending,setPending]=useState(false)
   const [protocol,setProtocol]=useState<'ics'|'caldav'>('ics')
-  const [username,setUsername]=useState(''), [password,setPassword]=useState('')
+  const [accountName,setAccountName]=useState(''), [username,setUsername]=useState(''), [password,setPassword]=useState('')
   const [remote,setRemote]=useState<RemoteCalendar[]|null>(null), [selected,setSelected]=useState<Set<string>>(new Set()), [connectionError,setConnectionError]=useState('')
   const isNewSubscription=mode.kind==='subscription'&&!mode.item
   const isCalDAV=isNewSubscription&&protocol==='caldav'
@@ -71,7 +71,7 @@ export function CalendarDialog({mode,defaultColor,usedColors,onClose,onSave,onSu
     if(isCalDAV){
       if(!remote){await connect();return}
       const calendars=remoteChoices.filter(item=>selected.has(item.url)).map(item=>({url:item.url,color:previewColors.get(item.url)??defaultColor}))
-      if(calendars.length)await perform(()=>onSubscribe({type:'caldavSubscribe',...credentials,calendars}))
+      if(calendars.length)await perform(()=>onSubscribe({type:'caldavSubscribe',...credentials,accountName:accountName.trim()||undefined,calendars}))
       return
     }
     await perform(async()=>{
@@ -83,10 +83,11 @@ export function CalendarDialog({mode,defaultColor,usedColors,onClose,onSave,onSu
     <div className="dialog-title"><h2>{choosing?'选择日历':mode.item?'管理日历':mode.kind==='local'?'新建日历':'添加订阅'}</h2><button type="button" className="icon-button" onClick={onClose} aria-label="关闭" disabled={pending}>×</button></div>
     {isNewSubscription&&!choosing&&<div className="subscription-types" aria-label="订阅类型"><button type="button" aria-pressed={protocol==='ics'} disabled={pending} onClick={()=>{setProtocol('ics');setUrl('');setPassword('');resetConnection()}}>ICS 链接</button><button type="button" aria-pressed={protocol==='caldav'} disabled={pending} onClick={()=>{setProtocol('caldav');setUrl('');resetConnection()}}>CalDAV 账户</button></div>}
     {isCalDAV?<>{choosing?<>
-      <div className="caldav-account"><i className="fa-solid fa-calendar" aria-hidden="true"/><div><strong>CalDAV · {username}</strong><span>{serverHostname}</span></div><span className="caldav-connected">✓ 已连接</span></div>
+      <div className="caldav-account"><i className="fa-solid fa-calendar" aria-hidden="true"/><div><strong>{accountName.trim()||`CalDAV · ${username}`}</strong><span>{serverHostname}</span></div><span className="caldav-connected">✓ 已连接</span></div>
       <div className="caldav-list-heading"><span>选择要订阅的日历（只读）</span>{remoteChoices.length>0&&<button type="button" disabled={pending} onClick={()=>setSelected(selected.size===Math.min(50,remoteChoices.length)?new Set():new Set(remoteChoices.slice(0,50).map(item=>item.url)))}>{selected.size===Math.min(50,remoteChoices.length)?'全部取消':'全选'}</button>}</div>
       <div className="caldav-calendar-list" aria-label="可订阅日历">{remote.length===0?<span>没有可订阅的日历</span>:remote.map(item=><label key={item.url}><input type="checkbox" disabled={pending||item.subscribed||(!selected.has(item.url)&&selected.size>=50)} checked={!!item.subscribed||selected.has(item.url)} onChange={()=>setSelected(old=>{const next=new Set(old);if(next.has(item.url))next.delete(item.url);else next.add(item.url);return next})}/>{!item.subscribed&&<i className="caldav-color" style={{background:previewColors.get(item.url)}}/>}<span>{item.name}</span>{item.subscribed&&<small>已订阅</small>}</label>)}</div>
     </>:<>
+      <label>显示名称（可选）<input disabled={pending} maxLength={128} value={accountName} onChange={e=>setAccountName(e.target.value)} placeholder="使用默认账户名称" /></label>
       <label>服务器地址<input required disabled={pending} autoFocus value={url} onChange={e=>{setUrl(e.target.value);resetConnection()}} placeholder="https://caldav.example.org" /></label>
       <label>用户名<input required disabled={pending} value={username} autoComplete="username" onChange={e=>{setUsername(e.target.value);resetConnection()}} /></label>
       <label>专用密码<input required disabled={pending} type="password" autoComplete="current-password" value={password} onChange={e=>{setPassword(e.target.value);resetConnection()}} /></label>
@@ -102,5 +103,16 @@ export function CalendarDialog({mode,defaultColor,usedColors,onClose,onSave,onSu
       </fieldset>
     </>}
     <div className="dialog-actions">{choosing&&<button type="button" className="caldav-back" disabled={pending} onClick={resetConnection}>‹ 返回</button>}{mode.item&&<button type="button" className="danger" disabled={pending} onClick={()=>{if(window.confirm('移除此日历及其日程？'))void perform(onDelete)}}>删除</button>}{mode.item?.kind==='subscription'&&<button type="button" disabled={pending} onClick={()=>void perform(onRefresh)}>刷新</button>}<button type="button" onClick={onClose} disabled={pending}>取消</button><button type="submit" className="primary" disabled={pending||(isCalDAV&&remote!==null&&!selected.size)}>{pending?'处理中…':isCalDAV?(remote?(selected.size?`添加 ${selected.size} 个日历`:'添加日历'):'连接'):'保存'}</button></div>
+  </form></div>
+}
+
+export function CalDAVAccountDialog({account,onClose,onSave}: {account:CalDAVAccountView;onClose:()=>void;onSave:(name:string)=>Promise<boolean>}) {
+  const [name,setName]=useState(account.accountName??'')
+  const [pending,setPending]=useState(false)
+  async function submit(){setPending(true);try{if(await onSave(name.trim()))onClose()}finally{setPending(false)}}
+  return <div className="dialog-backdrop" onClick={()=>!pending&&onClose()}><form className="dialog" onClick={e=>e.stopPropagation()} onSubmit={e=>{e.preventDefault();void submit()}}>
+    <div className="dialog-title"><h2>管理账户</h2><button type="button" className="icon-button" aria-label="关闭" disabled={pending} onClick={onClose}>×</button></div>
+    <label>显示名称（可选）<input autoFocus disabled={pending} maxLength={128} value={name} onChange={e=>setName(e.target.value)} placeholder="使用默认账户名称" /></label>
+    <div className="dialog-actions"><button type="button" onClick={onClose} disabled={pending}>取消</button><button type="submit" className="primary" disabled={pending}>{pending?'处理中…':'保存'}</button></div>
   </form></div>
 }

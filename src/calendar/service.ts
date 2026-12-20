@@ -38,13 +38,13 @@ export class CalendarService {
     for (const source of caldavSources) {
       const existing = accounts.get(source.accountId)
       if (existing) existing.calendarIds.push(source.calendarId)
-      else accounts.set(source.accountId, { id: source.accountId, name: `CalDAV · ${source.username}`, server: new URL(source.serverUrl).hostname, calendarIds: [source.calendarId] })
+      else accounts.set(source.accountId, { id: source.accountId, name: source.accountName || `CalDAV · ${source.username}`, accountName: source.accountName, server: new URL(source.serverUrl).hostname, calendarIds: [source.calendarId] })
     }
     return { calendars, tasks, events: [...events.values()], caldavAccounts: [...accounts.values()] }
   }
   mutate(action: Action): Promise<MutationResult> {
     if (this.lifetime.signal.aborted) return Promise.reject(new Error('operation_failed'))
-    const accountWrite = action.type === 'caldavSubscribe' || action.type === 'caldavPassword' || (action.type === 'calendarDelete' && this.storage.get().caldavSources.some(source => source.calendarId === action.id))
+    const accountWrite = action.type === 'caldavSubscribe' || action.type === 'caldavPassword' || action.type === 'caldavRename' || (action.type === 'calendarDelete' && this.storage.get().caldavSources.some(source => source.calendarId === action.id))
     const operation = accountWrite ? this.accountWrites.then(() => this.perform(action)) : this.perform(action)
     if (accountWrite) this.accountWrites = operation.then(() => {}, () => {})
     const work = operation.finally(() => this.writes.delete(work))
@@ -85,6 +85,7 @@ export class CalendarService {
     if (new Set(requested.map(calendar => calendar.url)).size !== requested.length || requested.some(calendar => this.storage.get().caldavSources.some(source => duplicate(source, calendar.url)))) throw new Error('duplicate_feed')
     const existingAccount = this.storage.get().caldavSources.find(source => source.serverUrl === serverUrl && source.username === credentials.username)
     const accountId = existingAccount?.accountId ?? randomUUID()
+    const accountName = action.accountName?.trim() || existingAccount?.accountName
     const results: { calendar: typeof requested[number]; texts: string[]; id: string; failed: boolean }[] = []
     for (let index = 0; index < requested.length; index += 3) {
       const batch = await Promise.all(requested.slice(index, index + 3).map(async (calendar, offset) => {
@@ -109,7 +110,7 @@ export class CalendarService {
         return {
           ...state,
           calendars: [...state.calendars, ...results.map(({calendar,id,failed}) => ({ id, name: calendar.name, color: calendar.color, kind: 'subscription' as const, source: 'caldav' as const, visible: true, refreshed: failed ? undefined : refreshed, failed }))],
-          caldavSources: [...state.caldavSources, ...results.map(({calendar,texts,id,failed}) => ({ calendarId: id, accountId, serverUrl, username: credentials.username, remoteUrl: calendar.url, texts, refreshed: failed ? undefined : refreshed, failed }))],
+          caldavSources: [...state.caldavSources.map(source => source.accountId === accountId ? { ...source, accountName } : source), ...results.map(({calendar,texts,id,failed}) => ({ calendarId: id, accountId, accountName, serverUrl, username: credentials.username, remoteUrl: calendar.url, texts, refreshed: failed ? undefined : refreshed, failed }))],
         }
       })
     } catch (error) {
@@ -157,6 +158,13 @@ export class CalendarService {
     this.lifetime.signal.throwIfAborted()
     if (action.type === 'caldavSubscribe') return this.subscribeCalDAV(action)
     if (action.type === 'caldavPassword') return this.updateCalDAVPassword(action.id, action.password)
+    if (action.type === 'caldavRename') {
+      await this.storage.update(state => {
+        if (!state.caldavSources.some(item => item.accountId === action.accountId)) throw new Error('calendar_missing')
+        return { ...state, caldavSources: state.caldavSources.map(item => item.accountId === action.accountId ? { ...item, accountName: action.accountName || undefined } : item) }
+      })
+      return
+    }
 
     if (action.type === 'subscribe') {
       let url: string
