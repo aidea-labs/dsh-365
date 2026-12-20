@@ -1,0 +1,150 @@
+/* 统一浅色主题。Bryntum 与插件自己的控件共用同一套中性色和强调色。 */
+:host(:not(.b-nothing)) {
+  --dsh-text: #202124;
+  --dsh-muted: #6b7280;
+  --dsh-sidebar: #f8f9fa;
+  --dsh-border: #e7e9ec;
+  --dsh-hover: #eef0f3;
+  --dsh-accent: #006fde;
+  --dsh-accent-soft: #e8f3ff;
+  --b-color-blue: #0088ff;
+  --b-primary: var(--dsh-accent);
+  --b-text-1: var(--dsh-text);
+  --b-text-2: var(--dsh-text);
+  --b-text-3: var(--dsh-muted);
+  --b-widget-border-color: var(--dsh-border);
+  --b-calendar-background: #fff;
+  --b-calendar-border-color: var(--dsh-border);
+  --b-day-view-hour-line-color: var(--dsh-border);
+  --b-day-view-half-hour-line-color: #f1f2f4;
+  --b-day-view-non-working-day-background: #fafbfc;
+  --b-day-view-time-indicator-color: #ff383c;
+  --b-calendar-focused-event-background: var(--dsh-accent-soft);
+  --b-calendar-focused-event-color: var(--dsh-text);
+}
+/* 日程色以日历分类为准。自定义颜色也生成浅底、深色文字。 */
+.b-cal-event-wrap.b-colorize {
+  --dsh-event-bg-resolved: var(--dsh-event-bg, color-mix(in srgb, var(--b-primary) 16%, white));
+  --dsh-event-text-resolved: var(--dsh-event-text, color-mix(in srgb, var(--b-primary) 42%, black));
+  --b-day-view-event-color: var(--dsh-event-text-resolved);
+  --b-day-view-event-border-inline-start-color: var(--b-primary);
+  --b-day-view-body-background: var(--dsh-event-bg-resolved);
+  --b-day-view-event-hover-body-background: color-mix(in srgb, var(--dsh-event-bg-resolved), var(--b-primary) 10%);
+  --b-day-view-event-selected-body-background: color-mix(in srgb, var(--dsh-event-bg-resolved), var(--b-primary) 25%);
+  --b-day-view-event-selected-color: var(--dsh-event-text-resolved);
+  --b-calendar-intraday-event-color: var(--dsh-event-text-resolved);
+  --b-calendar-solid-bar-background: var(--dsh-event-bg-resolved);
+  --b-calendar-solid-bar-color: var(--dsh-event-text-resolved);
+  --b-calendar-solid-bar-selected-background: color-mix(in srgb, var(--dsh-event-bg-resolved), var(--b-primary) 25%);
+  --b-calendar-solid-bar-selected-color: var(--dsh-event-text-resolved);
+  --b-calendar-solid-bar-opacity: 1;
+}
+/* Bryntum 的日程主体也可能定义主题变量，直接使用卡片自己的分类色。 */
+.b-day-view-day-container .b-calendar-cell .b-cal-event-wrap.b-colorize .b-cal-event-body {
+  background: var(--dsh-event-bg-resolved);
+  color: var(--dsh-event-text-resolved);
+  border-inline-start-color: var(--b-primary);
+}
+.b-day-view-day-container .b-calendar-cell .b-cal-event-wrap.b-colorize:hover:not(.b-selected) .b-cal-event-body {
+  background: color-mix(in srgb, var(--dsh-event-bg-resolved), var(--b-primary) 10%);
+}
+.b-day-view-day-container .b-calendar-cell .b-cal-event-wrap.b-colorize.b-selected:not(.b-dragging-item) .b-cal-event-body {
+  background: color-mix(in srgb, var(--dsh-event-bg-resolved), var(--b-primary) 25%);
+  color: var(--dsh-event-text-resolved);
+}
+.b-cal-event-wrap.b-colorize .b-cal-event :is(.b-event-time,.b-cal-event-desc,.b-event-name,.b-cal-event-name) {
+  color: var(--dsh-event-text-resolved);
+}
+/* 订阅仍为只读，但保留分类色，避免整条日历变成灰色。 */
+.b-cal-event-wrap.b-read-only { filter: none }
+.b-cal-event-bar-container .b-cal-event-wrap.b-colorize .b-cal-event {
+  background: var(--dsh-event-bg-resolved);
+  color: var(--dsh-event-text-resolved);
+  border-inline-start: 3px solid var(--b-primary);
+}
+.b-cal-event-bar-container .b-cal-event-wrap.b-colorize .b-cal-event-body { color: var(--dsh-event-text-resolved) }
+.b-cal-event-bar-container .b-cal-event-wrap.b-colorize.b-solid-bar:not(.b-dragging-item) { opacity:1 }
+.b-cal-event-bar-container .b-cal-event-wrap.b-colorize:is(.b-selected,.b-active,.b-editing) .b-cal-event {
+  background: var(--b-calendar-solid-bar-selected-background);
+  outline: 1px solid var(--b-primary);
+  outline-offset: -1px;
+}
+:host { display:flex; flex:1; width:100%; height:100%; min-height:0; color-scheme:light; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--dsh-text); font-size:14px }
+.dsh365-root,.workspace { display:flex; flex:1; width:100%; height:100%; min-height:0; min-width:0; overflow:hidden }
+.workspace { position:relative; background:#fff }
+* { box-sizing:border-box }
+button,input { font:inherit }
+button { cursor:pointer }
+button:disabled { cursor:default; opacity:.5 }
+button:focus-visible,input:focus-visible { outline:2px solid var(--dsh-accent); outline-offset:2px }
+.sidebar { width:220px; flex:none; display:flex; flex-direction:column; padding:16px 14px; background:var(--dsh-sidebar); border-right:1px solid var(--dsh-border); overflow-y:auto }
+.new-event { border:0; background:var(--dsh-accent); color:white; padding:12px 10px; border-radius:8px; font-weight:600; margin-bottom:22px }
+.new-event i { margin-right:7px }
+.mini { margin-bottom:18px }
+.mini-heading,.section-heading { display:flex; align-items:center; justify-content:space-between; padding:0 2px }
+.mini-heading strong { font-size:13px; font-weight:600 }
+.month-controls { display:flex; gap:2px }
+.month-controls button,.icon-button { background:none; border:0; color:var(--dsh-muted); height:26px; min-width:26px; border-radius:6px; font-size:18px; line-height:1 }
+.month-controls button:hover,.icon-button:hover { background:var(--dsh-hover) }
+.mini-grid { margin-top:11px; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px 0; align-items:center }
+.weekday { font-size:10px; color:var(--dsh-muted); text-align:center; margin-bottom:5px }
+.mini-grid button { border:none; background:transparent; color:var(--dsh-text); width:100%; aspect-ratio:1.05; border-radius:4px; font-size:11px; padding:0 }
+.mini-grid button.in-week { background:var(--dsh-accent-soft) }
+.mini-grid button.outside { color:#a4a8ae }
+.mini-grid button:hover { background:#deedff }
+.mini-grid button.selected { background:var(--dsh-accent); color:white; font-weight:650 }
+.sidebar-search,.todo-search { display:flex; align-items:center; gap:7px; padding:6px 8px; height:35px; border:1px solid var(--dsh-border); border-radius:7px; background:#fff; color:var(--dsh-muted) }
+.sidebar-search { margin-bottom:16px }
+.sidebar-search input,.todo-search input { min-width:0; width:100%; background:transparent; border:none; outline:none; font-size:12px; color:var(--dsh-text) }
+.calendar-group { margin:0 0 16px }
+.section-heading { font-size:12px; font-weight:600; color:var(--dsh-muted); min-height:26px; margin-bottom:5px }
+.calendar-row { display:flex; align-items:center; min-height:30px; font-size:12px; color:var(--dsh-text) }
+.calendar-row label { display:flex; flex:1; align-items:center; gap:8px; min-width:0; cursor:pointer }
+.calendar-row label span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.calendar-row input { margin:0 0 0 3px; cursor:pointer }
+.calendar-edit { opacity:0 }
+.calendar-row:hover .calendar-edit,.calendar-edit:focus { opacity:1 }
+.subscribe { border:1px solid #cfe4fb; background:var(--dsh-accent-soft); color:var(--dsh-accent); font-size:12px; border-radius:6px; padding:9px }
+.content { flex:1; min-width:0; min-height:0; display:flex; overflow:hidden }
+.loading { flex:1; display:grid; place-content:center; color:var(--dsh-muted) }
+.dsh-todo-pane { min-width:0; height:100%; overflow:hidden; border-left:1px solid var(--dsh-border); background:#fff }
+.dsh-todo-pane .b-content-element,.todo-portal-mount { width:100%; height:100%; min-height:0; display:flex; overflow:hidden }
+.dsh-todo-button { font-weight:600 }
+.task-plain-list { flex:1; display:flex; flex-direction:column; min-width:0; min-height:0; padding:14px 13px; overflow:auto; gap:16px; font-family:inherit; background:#fff }
+.todo-tools { display:flex; align-items:center; gap:6px; flex:none; position:sticky; top:0; z-index:2; background:white }
+.todo-search { flex:1; min-width:0; background:var(--dsh-sidebar) }
+.todo-add { height:34px; width:34px; flex:none; border:0; border-radius:7px; background:var(--dsh-accent-soft); color:var(--dsh-accent); display:grid; place-items:center }
+.todo-section { margin:0 0 21px }
+.todo-section-toggle { display:flex; align-items:center; gap:7px; width:100%; padding:7px 3px 6px; border:none; background:transparent; text-align:left; color:var(--dsh-muted); font-weight:600; font-size:12px }
+.todo-section-toggle i { width:12px; color:var(--dsh-muted); font-size:10px }
+.todo-section-toggle span { font-weight:400; color:#858a91; font-size:11px }
+.task-line { min-height:43px; display:flex; gap:9px; align-items:center; padding:4px 3px; border-bottom:1px solid var(--dsh-border) }
+.task-line input[type=checkbox] { flex:none; width:16px; height:16px; accent-color:var(--dsh-accent); margin:0 }
+.task-edit-text { min-width:0; flex:1; text-align:left; font-size:12px; line-height:1.5; color:var(--dsh-text); background:none; border:none; padding:9px 4px 9px 2px; cursor:text; white-space:normal }
+.task-line.completed .task-edit-text { color:var(--dsh-muted); text-decoration:line-through }
+.task-inline-input { flex:1; min-width:0; height:32px; background:transparent; color:var(--dsh-text); font-size:12px; padding:7px 2px; border:0; border-bottom:1px solid var(--dsh-accent); outline:none }
+.new-task-row { background:var(--dsh-accent-soft); border-radius:7px }
+.task-empty { color:var(--dsh-muted); font-size:11px; padding:12px 6px }
+.task-delete { border:0; background:none; color:var(--dsh-muted); opacity:0 }
+.task-line:hover .task-delete,.task-delete:focus { opacity:1 }
+.dialog-backdrop { position:absolute; z-index:9000; inset:0; display:grid; place-items:center; background:#20212455 }
+.dialog { background:white; width:min(380px,90%); padding:20px; border-radius:10px; box-shadow:0 8px 26px #20212440 }
+.dialog-title { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px }
+.dialog-title h2 { font-size:16px; margin:0 }
+.dialog label { display:flex; flex-direction:column; gap:6px; margin:12px 0; color:var(--dsh-text); font-size:12px }
+.dialog label input { border:1px solid var(--dsh-border); padding:7px; border-radius:5px; color:var(--dsh-text) }
+.color-field { border:0; padding:0; margin:12px 0; min-width:0 }
+.color-field legend { padding:0; color:var(--dsh-text); font-size:12px; margin-bottom:10px }
+.calendar-palette { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; justify-items:center }
+.color-swatch { width:32px; height:32px; border-radius:50%; border:0; position:relative }
+.color-swatch:hover { box-shadow:0 0 0 3px var(--dsh-hover) }
+.color-swatch[aria-pressed=true] { outline:2px solid var(--dsh-text); outline-offset:3px }
+.dialog .custom-color { grid-column:1/-1; flex-direction:row; align-items:center; justify-content:flex-start; justify-self:start; margin:2px 0 0; gap:9px }
+.dialog .custom-color input { height:28px; width:42px; padding:2px; cursor:pointer }
+.dialog-actions { display:flex; justify-content:flex-end; gap:7px; margin-top:18px }
+.dialog-actions button { background:var(--dsh-hover); border:0; border-radius:5px; padding:8px 12px; color:var(--dsh-text) }
+.dialog-actions .primary { background:var(--dsh-accent); color:white }
+.dialog-actions .danger { margin-right:auto; color:#a91d27 }
+.error-banner { position:absolute; z-index:9500; bottom:16px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:12px; border:1px solid #ffd0d2; border-radius:7px; color:#a91d27; background:#fff2f3; padding:9px 12px; box-shadow:0 3px 10px #20212422 }
+.error-banner button { border:0;background:none;color:inherit }
+@media(max-width:900px){ .sidebar { width:185px } .dsh-todo-pane { max-width:34% } }
