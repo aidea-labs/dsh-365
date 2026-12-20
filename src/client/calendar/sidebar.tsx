@@ -22,19 +22,28 @@ export function MiniCalendar({ date, onPick }: { date: Date; onPick: (d: Date) =
 }
 type GroupProps = { title: string; records: CalendarRecord[]; accounts?: CalDAVAccountView[]; onEditAccount?: (account: CalDAVAccountView) => void; onToggle: (record: CalendarRecord) => void; onEdit: (record: CalendarRecord) => void; onAdd?: () => void; onRefresh?: (record: CalendarRecord) => void }
 export function CalendarGroup({title, records, accounts=[], onEditAccount, onToggle, onEdit, onAdd, onRefresh}: GroupProps) {
+  const [expanded,setExpanded]=useState(true)
+  const [accountExpanded,setAccountExpanded]=useState<Record<string,boolean>>({})
   const renderRow=(item:CalendarRecord)=><div className="calendar-row" key={item.id}>
-    <label><input type="checkbox" checked={item.visible} onChange={()=>onToggle(item)} style={{accentColor:calendarColor(item.color)}}/><span>{item.name}</span></label>
+    <label><input type="checkbox" checked={item.visible} onChange={()=>onToggle(item)} style={{accentColor:calendarColor(item.color)}}/><span title={item.name}>{item.name}</span></label>
     {item.failed && <button className="icon-button" title="刷新失败，点击重试" aria-label="刷新失败，点击重试" onClick={()=>onRefresh?.(item)}>↻</button>}
     <button className="icon-button calendar-edit" aria-label={'管理 '+item.name} title="管理日历" onClick={()=>onEdit(item)}>···</button>
   </div>
   const grouped=new Set(accounts.flatMap(account=>account.calendarIds))
-  return <section className="calendar-group"><div className="section-heading"><span>{title}</span>{onAdd && <button className="icon-button" title="新建日历" aria-label="新建日历" onClick={onAdd}>＋</button>}</div>
-    {records.filter(item=>!grouped.has(item.id)).map(renderRow)}
-    {accounts.map(account=><details className="caldav-group" key={account.id} open>
-      <summary title={`${account.name} (${account.server})`}><span>{account.name}</span>{onEditAccount&&<button type="button" className="icon-button calendar-edit caldav-account-edit" aria-label={'管理账户 '+account.name} title="管理账户" onClick={e=>{e.preventDefault();e.stopPropagation();onEditAccount(account)}}>···</button>}</summary>
-      {records.filter(item=>account.calendarIds.includes(item.id)).map(renderRow)}
-    </details>)}
-  </section>
+  return <details className="calendar-group" open={expanded} onToggle={e=>{if(e.target===e.currentTarget)setExpanded(e.currentTarget.open)}}>
+    <summary className="section-heading"><span>{title}</span>{onAdd&&<button type="button" className="icon-button" title="新建日历" aria-label="新建日历" onClick={e=>{e.preventDefault();e.stopPropagation();onAdd()}}>＋</button>}</summary>
+    <div className="calendar-group-items">
+      {records.filter(item=>!grouped.has(item.id)).map(renderRow)}
+      {accounts.map(account=><details className="caldav-group" key={account.id} open={accountExpanded[account.id]??true} onToggle={e=>{
+        if(e.target!==e.currentTarget)return
+        const open=e.currentTarget.open
+        setAccountExpanded(old=>old[account.id]===open?old:{...old,[account.id]:open})
+      }}>
+        <summary title={`${account.name} (${account.server})`}><span>{account.name}</span>{onEditAccount&&<button type="button" className="icon-button calendar-edit caldav-account-edit" aria-label={'管理账户 '+account.name} title="管理账户" onClick={e=>{e.preventDefault();e.stopPropagation();onEditAccount(account)}}>···</button>}</summary>
+        <div className="caldav-group-items">{records.filter(item=>account.calendarIds.includes(item.id)).map(renderRow)}</div>
+      </details>)}
+    </div>
+  </details>
 }
 
 export type DialogMode = { kind: 'local' | 'subscription'; item?: CalendarRecord }
