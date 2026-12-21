@@ -148,3 +148,45 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--dsh-accent); 
 .error-banner { position:absolute; z-index:9500; bottom:16px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:12px; border:1px solid #ffd0d2; border-radius:7px; color:#a91d27; background:#fff2f3; padding:9px 12px; box-shadow:0 3px 10px #20212422 }
 .error-banner button { border:0;background:none;color:inherit }
 @media(max-width:900px){ .sidebar { width:185px } .dsh-todo-pane { max-width:34% } }
+
+.subscription-types { display:flex; gap:4px; padding:3px; border-radius:7px; background:var(--dsh-hover); margin-bottom:12px }
+.subscription-types button { flex:1; border:0; background:transparent; color:var(--dsh-muted); border-radius:5px; padding:7px; font-size:13px }
+.subscription-types button[aria-pressed=true] { background:white; color:var(--dsh-text); box-shadow:0 1px 3px #20212418; font-weight:600 }
+.caldav-calendar-list { max-height:160px; overflow:auto; border:1px solid var(--dsh-border); border-radius:6px; padding:5px 8px; color:var(--dsh-muted); font-size:12px }
+.dialog .caldav-calendar-list label { display:flex; flex-direction:row; align-items:center; gap:8px; margin:0; min-height:31px }
+.caldav-calendar-list input { accent-color:var(--dsh-accent); flex:none }
+.caldav-calendar-list label span { overflow-wrap:anywhere }
+.caldav-error { color:#a91d27; font-size:12px; margin:10px 0 }
+
+.caldav-dialog { width:min(425px,90%); padding:24px }
+.caldav-dialog .dialog-title { margin-bottom:18px }
+.caldav-dialog > label input { height:39px; padding:8px 10px; font-size:13px }
+.caldav-account { display:flex; align-items:center; gap:11px; padding:11px 12px; border:1px solid var(--dsh-border); border-radius:8px; background:#fafbfc; margin-bottom:18px; min-width:0 }
+.caldav-account > i { width:35px; height:35px; display:grid; place-items:center; color:var(--dsh-accent); background:var(--dsh-accent-soft); border-radius:7px; flex:none }
+.caldav-account > div { min-width:0; flex:1 }
+.caldav-account strong,.caldav-account > div span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.caldav-account strong { font-size:13px }
+.caldav-account > div span { color:var(--dsh-muted); font-size:11px; margin-top:3px }
+.caldav-connected { color:#17652d; font-size:12px; flex:none }
+.caldav-list-heading { display:flex; justify-content:space-between; align-items:center; color:var(--dsh-muted); font-size:12px; margin-bottom:7px }
+.caldav-list-heading button,.dialog-actions .caldav-back { border:0; color:var(--dsh-accent); background:none; padding:3px; font-size:12px }
+.dialog-actions .caldav-back { margin-right:auto; padding-left:0 }
+.caldav-calendar-list { max-height:210px; padding:0; border-radius:8px }
+.dialog .caldav-calendar-list label { padding:12px; gap:10px; border-bottom:1px solid var(--dsh-border); cursor:pointer; min-height:43px }
+.dialog .caldav-calendar-list label:last-child { border-bottom:0 }
+.dialog .caldav-calendar-list label:hover { background:var(--dsh-sidebar) }
+.caldav-calendar-list label span { flex:1 }
+.caldav-calendar-list small { color:var(--dsh-muted); white-space:nowrap }
+.caldav-color { height:11px; width:11px; border-radius:3px; flex:none }
+.calendar-group-items { padding-inline-start:17px }
+.caldav-group { margin:8px 0 0; min-width:0 }
+.caldav-group-items { padding-inline-start:19px }
+:is(.calendar-group,.caldav-group) > summary { position:relative; display:flex; align-items:center; justify-content:flex-start; gap:8px; list-style:none; cursor:pointer; font-size:12px; color:var(--dsh-muted); padding:0 28px 0 3px; min-height:26px; line-height:18px }
+:is(.calendar-group,.caldav-group) > summary::-webkit-details-marker { display:none }
+:is(.calendar-group,.caldav-group) > summary::before { content:""; box-sizing:border-box; width:7px; height:7px; flex:none; margin:0 3px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(-45deg) }
+:is(.calendar-group,.caldav-group)[open] > summary::before { transform:rotate(45deg) }
+:is(.calendar-group,.caldav-group) > summary span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0 }
+.calendar-group > summary { padding-right:0 }
+.calendar-group > summary .icon-button { margin-inline-start:auto; flex:none }
+.caldav-group .caldav-account-edit { position:absolute; top:0; right:0 }
+.caldav-group summary:hover .caldav-account-edit,.caldav-account-edit:focus-visible { opacity:1 }
