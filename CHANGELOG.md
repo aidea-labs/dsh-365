@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/aidea-labs/dsh-365/compare/v1.1.0...v1.1.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* remove DSH peer dependency version upper bounds ([dddc5dd](https://github.com/aidea-labs/dsh-365/commit/dddc5dd3812ae0b5b7221bfc19876e7faa3ec0c8))
+
 ## [1.1.0](https://github.com/aidea-labs/dsh-365/compare/v1.0.0...v1.1.0) (2026-12-21)
 
 
